@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karax.ai Copilot — Chrome Extension Deep Analysis Report</title>
+<meta name="description" content="Comprehensive product analysis of the Karax.ai Copilot Chrome Extension v1.7, tested from a first-time user perspective.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #fafafa;
+    --bg-card: #ffffff;
+    --bg-card-alt: #f1f5f9;
+    --border: #e2e8f0;
+    --border-accent: rgba(99,102,241,0.5);
+    --text: #334155;
+    --text-dim: #475569;
+    --text-muted: #94a3b8;
+    --heading: #0f172a;
+    --accent: #4f46e5;
+    --accent-light: #6366f1;
+    --accent-glow: rgba(99,102,241,0.1);
+    --green: #10b981;
+    --green-bg: #ecfdf5;
+    --green-border: #a7f3d0;
+    --red: #ef4444;
+    --red-bg: #fef2f2;
+    --red-border: #fecaca;
+    --amber: #f59e0b;
+    --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+    --cyan: #06b6d4;
+    --cyan-bg: #ecfeff;
+    --cyan-border: #a5f3fc;
+    --blue-light: #3b82f6;
+    --blue-bg: #eff6ff;
+    --blue-border: #bfdbfe;
+    --gradient-hero: linear-gradient(135deg,#4f46e5,#9333ea,#ec4899);
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-glow: 0 10px 25px -5px rgba(99,102,241,0.15), 0 8px 10px -6px rgba(99,102,241,0.1);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-xs: 7px;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.72;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 700px 450px at 15% 5%,  rgba(99,102,241,0.04),transparent),
+      radial-gradient(ellipse 500px 400px at 85% 55%, rgba(139,92,246,0.03),transparent),
+      radial-gradient(ellipse 400px 300px at 50% 95%, rgba(34,211,238,0.03),transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1060px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 1; }
+
+  /* ─── HERO ─── */
+  .hero { padding: 86px 0 64px; text-align: center; position: relative; }
+  .hero::after {
+    content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 220px; height: 1px;
+    background: linear-gradient(90deg,transparent,var(--accent),transparent);
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent-glow); border: 1px solid var(--border-accent);
+    border-radius: 100px; padding: 6px 18px;
+    font-size: 11.5px; font-weight: 700; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 0.09em; margin-bottom: 30px;
+  }
+  .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+  .hero h1 {
+    font-size: clamp(30px,5.5vw,54px); font-weight: 900; letter-spacing: -0.034em;
+    line-height: 1.12; color: var(--heading); margin-bottom: 20px;
+  }
+  .hero h1 span { background: var(--gradient-hero); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .hero-sub { font-size: 17px; color: var(--text-dim); max-width: 620px; margin: 0 auto 36px; line-height: 1.68; }
+  .hero-meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 24px; font-size: 12.5px; color: var(--text-muted); }
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* ─── SECTION ─── */
+  section { padding: 60px 0; border-top: 1px solid var(--border); }
+
+  .sec-label {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.1em; color: var(--accent-light); margin-bottom: 14px;
+  }
+  .sec-num {
+    background: var(--accent); color: #fff;
+    width: 22px; height: 22px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800;
+  }
+  section h2 {
+    font-size: 28px; font-weight: 800; letter-spacing: -0.025em;
+    color: var(--heading); margin-bottom: 8px;
+  }
+  .sec-desc { color: var(--text-dim); font-size: 15px; margin-bottom: 34px; max-width: 680px; }
+  h3 { font-size: 17px; font-weight: 700; color: var(--heading); margin: 26px 0 10px; }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px; margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .card:hover { border-color: var(--border-accent); box-shadow: var(--shadow-glow); }
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 16px; }
+
+  /* ─── SCORE CARDS ─── */
+  .score-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(180px,1fr)); gap: 14px; margin-bottom: 34px; }
+  .score-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 24px; text-align: center;
+    box-shadow: var(--shadow-sm);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .score-card:hover { border-color: var(--border-accent); box-shadow: var(--shadow-glow); }
+  .score { font-size: 38px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; margin-bottom: 5px; }
+  .score-label { font-size: 11.5px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; }
+  .score-bar { width: 100%; height: 4px; background: rgba(0,0,0,0.06); border-radius: 4px; margin-top: 16px; overflow: hidden; }
+  .score-fill { height: 100%; border-radius: 4px; }
+
+  /* ─── FINDING ROWS ─── */
+  .finding {
+    display: flex; gap: 18px; padding: 20px 24px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); margin-bottom: 11px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color .2s;
+  }
+  .finding:hover { border-color: var(--border-accent); }
+  .fi-icon {
+    width: 42px; height: 42px; border-radius: var(--radius-xs);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; flex-shrink: 0;
+  }
+  .fi-content { flex: 1; }
+  .fi-title { font-size: 14.5px; font-weight: 700; color: var(--heading); margin-bottom: 5px; }
+  .fi-desc { font-size: 13.5px; color: var(--text-dim); line-height: 1.62; }
+  .finding.strength .fi-icon { background: var(--green-bg); }
+  .finding.weakness .fi-icon { background: var(--red-bg); }
+  .finding.insight .fi-icon  { background: var(--blue-bg); }
+  .finding.rec .fi-icon      { background: var(--cyan-bg); }
+
+  /* ─── TAGS ─── */
+  .tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 700; padding: 3px 10px;
+    border-radius: 100px; margin-right: 6px; margin-bottom: 6px;
+  }
+  .tag-crit  { background: var(--red-bg);   color: var(--red);   border: 1px solid var(--red-border);   }
+  .tag-imp   { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .tag-minor { background: var(--cyan-bg);  color: var(--cyan);  border: 1px solid var(--cyan-border);  }
+  .tag-ok    { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+  .tag-info  { background: var(--blue-bg);  color: var(--blue-light); border: 1px solid var(--blue-border); }
+
+  /* ─── GALLERY ─── */
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit,minmax(290px,1fr)); gap: 14px; margin: 28px 0; }
+  .gal-item {
+    border-radius: var(--radius-sm); overflow: hidden;
+    border: 1px solid var(--border); background: var(--bg-card);
+    box-shadow: var(--shadow-sm);
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .gal-item:hover { border-color: var(--border-accent); box-shadow: var(--shadow-glow); }
+  .gal-item img { width: 100%; display: block; aspect-ratio: 16/10; object-fit: cover; object-position: top; }
+  .gal-cap { padding: 11px 14px; font-size: 12.5px; color: var(--text-dim); font-weight: 500; line-height: 1.5; }
+  .privacy-hidden {
+    aspect-ratio: 16/10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--bg-card-alt); border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+
+  /* ─── FLOW LIST ─── */
+  .flow { list-style: none; position: relative; padding-left: 28px; }
+  .flow::before {
+    content: ''; position: absolute; left: 8px; top: 10px; bottom: 10px;
+    width: 2px; background: linear-gradient(to bottom,var(--accent),transparent); border-radius: 2px;
+  }
+  .flow li { position: relative; padding: 9px 0; font-size: 14px; color: var(--text-dim); }
+  .flow li::before {
+    content: ''; position: absolute; left: -24px; top: 17px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--bg);
+  }
+  .flow li strong { color: var(--heading); }
+
+  /* ─── HIGHLIGHT BOX ─── */
+  .highlight-box {
+    background: linear-gradient(135deg,rgba(99,102,241,0.06),rgba(139,92,246,0.04));
+    border: 1px solid var(--border-accent);
+    border-radius: var(--radius); padding: 24px 28px; margin-bottom: 20px;
+  }
+  .insight-box {
+    background: var(--blue-bg); border: 1px solid var(--blue-border);
+    border-radius: var(--radius-sm); padding: 18px 22px; margin: 16px 0;
+    display: flex; gap: 14px; align-items: flex-start;
+  }
+  .insight-box .icon { font-size: 22px; flex-shrink: 0; margin-top: 2px; }
+  .insight-box p { font-size: 13.5px; color: var(--text-dim); line-height: 1.65; margin: 0; }
+  .insight-box strong { color: var(--heading); }
+
+  /* ─── TABLE ─── */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); margin: 24px 0; box-shadow: var(--shadow-sm); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--bg-card); }
+  thead { background: var(--bg-card-alt); }
+  th { padding: 14px 16px; text-align: left; font-weight: 700; color: var(--text-dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; white-space: nowrap; border-bottom: 1px solid var(--border); }
+  td { padding: 12px 16px; border-top: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  tr:hover td { background: rgba(99,102,241,0.04); }
+  .ck  { color: var(--green); font-weight: 700; }
+  .cr  { color: var(--red);   opacity: 0.65; }
+  .pt  { color: var(--amber); }
+
+  /* ─── MOCKUPS (PROPOSED ONBOARDING) ─── */
+  .mockup-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 24px;
+  }
+  .mockup-container {
+    background: var(--bg-card-alt); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 24px;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 380px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+  }
+  .mock-sidebar {
+    width: 280px; height: 320px;
+    background: #ffffff; border: 1px solid var(--border);
+    border-radius: var(--radius-sm); box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .mock-header {
+    padding: 12px 16px; border-bottom: 1px solid #e2e8f0;
+    display: flex; align-items: center; gap: 8px; background: #fafafa;
+  }
+  .mock-logo {
+    width: 22px; height: 22px; background: var(--accent);
+    color: white; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: bold;
+  }
+  .mock-title { font-weight: 600; font-size: 14px; color: #1e293b; }
+  .mock-body {
+    padding: 16px; flex: 1; display: flex; flex-direction: column; justify-content: center;
+  }
+  .mock-onboard-card {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: var(--radius-sm);
+    padding: 20px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+  }
+  .mock-img {
+    width: 100%; height: 80px; background: #f8fafc; border-radius: var(--radius-xs);
+    margin-bottom: 16px; display: flex; align-items: center; justify-content: center;
+    border: 1px solid #e2e8f0; font-size: 28px; color: #94a3b8;
+  }
+  .mock-onboard-card h4 { margin: 0 0 8px; font-size: 15px; font-weight: 700; color: #0f172a; }
+  .mock-onboard-card p { font-size: 12.5px; color: #475569; line-height: 1.5; margin-bottom: 16px; }
+  .mock-btn {
+    background: #0f172a; color: #ffffff; border: none; border-radius: 6px;
+    padding: 8px 16px; font-size: 13px; font-weight: 600; cursor: pointer; width: 100%;
+  }
+
+  .mock-splash {
+    width: 100%; max-width: 400px; background: #0f172a; color: #ffffff;
+    border-radius: var(--radius-sm); padding: 32px; text-align: center;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  }
+  .mock-splash h3 { color: white; font-size: 24px; margin: 0 0 12px; font-weight: 700;}
+  .mock-splash p { color: #cbd5e1; font-size: 13px; line-height: 1.6; margin-bottom: 24px; }
+  .mock-splash-btn {
+    background: white; color: #0f172a; padding: 10px 24px; border-radius: 20px;
+    font-weight: 600; font-size: 14px; border: none; cursor: pointer;
+  }
+
+  /* ─── PROTOTYPE SECTION ─── */
+  .proto-section {
+    background: #0b1120;
+    color: #94a3b8;
+    padding: 80px 40px;
+    margin: 60px 0;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    overflow: hidden;
+  }
+  .proto-container { max-width: 1060px; margin: 0 auto; }
+  .proto-header { margin-bottom: 60px; }
+  .proto-label {
+    color: #38bdf8; font-size: 11px; font-weight: 800;
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 16px;
+  }
+  .proto-header h2 {
+    color: #f8fafc; font-size: 32px; font-weight: 800;
+    margin-bottom: 16px; letter-spacing: -0.02em;
+  }
+  .proto-header p {
+    color: #cbd5e1; font-size: 15px; max-width: 700px; line-height: 1.6;
+  }
+  .proto-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+    align-items: center; margin-bottom: 80px;
+  }
+  .proto-grid.reverse { grid-template-columns: 1.1fr 0.9fr; margin-bottom: 0; }
+  .proto-text-col h4 {
+    color: #38bdf8; font-size: 11px; font-weight: 800;
+    letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 30px;
+  }
+  .proto-feature { display: flex; gap: 16px; margin-bottom: 24px; align-items: flex-start; }
+  .proto-num {
+    width: 24px; height: 24px; border-radius: 50%; background: #38bdf8;
+    color: #0f172a; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; flex-shrink: 0; margin-top: 2px;
+  }
+  .proto-num.amber { background: #f59e0b; color: #fff; }
+  .proto-feature-text { flex: 1; }
+  .proto-feature-text h5 { color: #f8fafc; font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+  .proto-feature-text p { font-size: 13.5px; line-height: 1.6; margin: 0; }
+
+  /* Mock UI Box */
+  .mui-box {
+    background: #111827; border: 1px solid #1f2937; border-radius: 16px;
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); overflow: hidden;
+    font-family: inherit; width: 100%; max-width: 380px; margin: 0 auto;
+  }
+  .mui-header-bar {
+    padding: 16px; border-bottom: 1px solid #1f2937; display: flex;
+    justify-content: space-between; align-items: flex-start;
+  }
+  .mui-brand { display: flex; align-items: center; gap: 10px; }
+  .mui-avatar {
+    width: 28px; height: 28px; border-radius: 6px; background: #3b82f6;
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+  }
+  .mui-title {
+    color: #f8fafc; font-weight: 700; font-size: 15px; display: flex;
+    align-items: center; gap: 8px;
+  }
+  .mui-title .badge {
+    background: rgba(56,189,248,0.15); color: #38bdf8; padding: 2px 6px;
+    border-radius: 4px; font-size: 10px;
+  }
+  .mui-title .badge.live { background: rgba(59,130,246,0.15); color: #60a5fa; }
+  .mui-subtitle { font-size: 11px; color: #64748b; font-weight: 500; }
+  .mui-controls { color: #64748b; display: flex; gap: 12px; font-size: 12px; padding-top: 4px; }
+  
+  .mui-reading {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 16px; border-bottom: 1px solid #1f2937; font-size: 12px;
+  }
+  .mui-reading-left { display: flex; align-items: center; gap: 8px; color: #94a3b8; }
+  .mui-dot { width: 8px; height: 8px; border-radius: 50%; background: #3b82f6; }
+  .mui-btn-pause {
+    background: rgba(255,255,255,0.05); color: #94a3b8; border: none;
+    padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 600;
+  }
+
+  .mui-mic-banner {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 16px; background: rgba(245,158,11,0.05); border-bottom: 1px solid #1f2937; font-size: 11px;
+  }
+  .mui-mic-left { display: flex; align-items: center; gap: 8px; color: #f59e0b; font-weight: 500; }
+  .mui-mic-dot { width: 6px; height: 6px; border-radius: 50%; background: #f59e0b; }
+  .mui-mic-right { color: #f59e0b; font-size: 10px; opacity: 0.8; }
+  
+  .mui-status-row {
+    padding: 12px 16px; display: flex; justify-content: space-between;
+    align-items: center; border-bottom: 1px solid #1f2937;
+  }
+  .mui-btn-cyan {
+    background: #0ea5e9; color: #fff; padding: 6px 12px; border-radius: 6px;
+    font-size: 12px; font-weight: 700; display: flex; gap: 4px; align-items: center;
+  }
+  .mui-timer {
+    display: flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.05);
+    padding: 6px 10px; border-radius: 6px; font-size: 11px; color: #cbd5e1;
+  }
+  .mui-timer-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
+
+  .mui-mode-row { display: flex; padding: 12px 16px; gap: 8px; border-bottom: 1px solid #1f2937; }
+  .mui-mode-tab {
+    flex: 1; text-align: center; padding: 6px 0; border-radius: 6px;
+    border: 1px solid #334155; color: #cbd5e1; font-size: 11px; font-weight: 500;
+  }
+  .mui-mode-tab.active { background: rgba(14,165,233,0.1); border-color: #0ea5e9; color: #38bdf8; }
+  
+  .mui-flat-tabs { display: flex; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid #1f2937; }
+  .mui-flat-tab { padding: 12px 0; font-size: 12px; color: #94a3b8; font-weight: 600; border-bottom: 2px solid transparent; }
+  .mui-flat-tab.active { color: #38bdf8; border-bottom-color: #0ea5e9; }
+
+  .mui-chat { padding: 16px; display: flex; flex-direction: column; gap: 16px; min-height: 220px; }
+  .mui-msg { display: flex; gap: 10px; }
+  .mui-msg.user { flex-direction: row-reverse; }
+  .mui-msg-av {
+    width: 20px; height: 20px; border-radius: 50%; background: #3b82f6;
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-size: 10px; flex-shrink: 0;
+  }
+  .mui-msg-bubble {
+    background: #1f2937; padding: 12px; border-radius: 12px;
+    border-top-left-radius: 4px; font-size: 12.5px; color: #e2e8f0; line-height: 1.5;
+  }
+  .mui-msg.user .mui-msg-bubble { background: #0f4a7c; border-radius: 12px; border-top-right-radius: 4px; color: #fff; }
+  
+  .mui-suggestions { padding: 0 16px 12px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mui-chip {
+    background: rgba(255,255,255,0.03); border: 1px solid #334155; padding: 8px 10px;
+    border-radius: 6px; font-size: 11.5px; color: #cbd5e1; display: flex; align-items: center; gap: 6px;
+  }
+  .mui-chip span { opacity: 0.8; font-size: 13px; }
+  
+  .mui-input-area { padding: 16px; border-top: 1px solid #1f2937; background: #111827; }
+  .mui-input-box {
+    background: #1f2937; border: 1px solid #334155; border-radius: 8px;
+    padding: 10px 12px; display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 12px;
+  }
+  .mui-input-box span { color: #64748b; font-size: 13px; }
+  .mui-btn-up {
+    width: 24px; height: 24px; border-radius: 4px; background: #0ea5e9;
+    color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px;
+  }
+  
+  .mui-footer-row { display: flex; justify-content: space-between; align-items: center; }
+  .mui-attachments { display: flex; gap: 6px; }
+  .mui-att {
+    background: rgba(255,255,255,0.05); padding: 4px 8px; border-radius: 4px;
+    font-size: 10.5px; color: #cbd5e1; display: flex; align-items: center; gap: 4px;
+  }
+  .mui-footer-text { font-size: 11px; color: #64748b; }
+  .mui-model {
+    font-size: 11px; color: #64748b; border: 1px solid #334155;
+    padding: 2px 6px; border-radius: 4px;
+  }
+
+  /* ─── VERDICT ─── */
+  .verdict {
+    background: linear-gradient(135deg,rgba(99,102,241,0.08),rgba(139,92,246,0.04));
+    border: 1px solid var(--border-accent);
+    border-radius: var(--radius); padding: 44px; text-align: center; margin-top: 36px;
+  }
+  .verdict h3 { margin-top: 0; font-size: 20px; color: var(--text-dim); font-weight: 700; }
+  .verdict-num {
+    font-size: 62px; font-weight: 900; line-height: 1; margin: 14px 0 6px;
+    background: var(--gradient-hero); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .verdict-sub { font-size: 14px; color: var(--text-dim); margin-bottom: 22px; font-weight: 500; }
+
+  /* ─── FOOTER ─── */
+  footer { padding: 44px 0; text-align: center; border-top: 1px solid var(--border); margin-top: 18px; }
+  footer p { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+
+  @media(max-width:680px){
+    .container { padding: 0 20px; }
+    .hero { padding: 52px 0 38px; }
+    .hero h1 { font-size: 28px; }
+    .score-grid { grid-template-columns: repeat(2,1fr); }
+    .card-grid, .gallery, .mockup-grid { grid-template-columns: 1fr; }
+    .hero-meta { flex-direction: column; gap: 8px; }
+    section { padding: 40px 0; }
+    .verdict { padding: 28px 20px; }
+    .verdict-num { font-size: 48px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ══════════ HERO ══════════ -->
+<header class="hero">
+  <div class="hero-badge"><span class="badge-dot"></span>Live Product Analysis · Hands-On Testing</div>
+  <h1>Karax.ai Copilot<br><span>Chrome Extension Deep Analysis</span></h1>
+  <p class="hero-sub">Comprehensive first-time user evaluation — onboarding, meeting intelligence, browsing assistant, competitive positioning, and actionable recommendations.</p>
+  <div class="hero-meta">
+    <span>📅 March 16, 2026</span>
+    <span>🔖 Version 1.7</span>
+    <span>🧪 In-Browser Testing</span>
+    <span>🔗 OneChat Integration Verified</span>
+  </div>
+</header>
+
+<!-- ══════════ 1. EXECUTIVE SUMMARY ══════════ -->
+<section>
+  <div class="sec-label"><span class="sec-num">1</span>Executive Summary</div>
+  <h2>At a Glance</h2>
+  <p class="sec-desc">Scores from comprehensive hands-on testing across five key dimensions.</p>
+
+  <div class="score-grid">
+    <div class="score-card">
+      <div class="score" style="color:var(--amber)">5.5</div>
+      <div class="score-label">Onboarding</div>
+      <div class="score-bar"><div class="score-fill" style="width:55%;background:var(--amber)"></div></div>
+    </div>
+    <div class="score-card">
+      <div class="score" style="color:var(--green)">8.0</div>
+      <div class="score-label">Meeting Intelligence</div>
+      <div class="score-bar"><div class="score-fill" style="width:80%;background:var(--green)"></div></div>
+    </div>
+    <div class="score-card">
+      <div class="score" style="color:var(--accent)">7.0</div>
+      <div class="score-label">UI / Design</div>
+      <div class="score-bar"><div class="score-fill" style="width:70%;background:var(--accent)"></div></div>
+    </div>
+    <div class="score-card">
+      <div class="score" style="color:var(--cyan)">6.0</div>
+      <div class="score-label">Browsing Assistant</div>
+      <div class="score-bar"><div class="score-fill" style="width:60%;background:var(--cyan)"></div></div>
+    </div>
+    <div class="score-card">
+      <div class="score" style="color:#ec4899">7.5</div>
+      <div class="score-label">Feature Depth</div>
+      <div class="score-bar"><div class="score-fill" style="width:75%;background:#ec4899"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">TL;DR</h3>
+    <p>Karax.ai Copilot v1.7 is a <strong>meeting-first AI copilot with deep OneChat integration</strong>. Unlike standalone tools, it inherits your Karax identity, meaning it knows exactly who you are and connects natively to your OneChat workspace. Its <strong>native Google Meet injection</strong> (custom "Join Meeting" button with real-time transcription, Chat, Insights, and Transcript tabs) is unmatched in the market. The core capabilities are powerful, but the <strong>first-time onboarding experience is a major bottleneck</strong>. Users face a confusing login wall without adequate guidance on what Karax offers or how to harness its OneChat integration. Adopting an interactive, guided onboarding flow would elevate this from a strong 6.8 product to a market-leading 8+.</p>
+  </div>
+</section>
+
+<!-- ══════════ 2. TESTING EVIDENCE ══════════ -->
+<section>
+  <div class="sec-label"><span class="sec-num">2</span>Testing Evidence</div>
+  <h2>Screenshots from Live Testing</h2>
+  <p class="sec-desc">Visual proof captured during hands-on testing across Google homepage and Wikipedia. (Meeting screens hidden for privacy).</p>
+
+  <div class="gallery">
+    <div class="gal-item">
+      <img src="ss_icon.png" alt="Karax floating icon on Google">
+      <div class="gal-cap">🔵 Floating Karax icon appears in the bottom-right corner on every page</div>
+    </div>
+    <div class="gal-item">
+      <img src="ss_sidebar.png" alt="Sidebar with login wall and chat input">
+      <div class="gal-cap">🟡 Sidebar opens with "Welcome back · Log in to use Karax Copilot" — but chat input is active</div>
+    </div>
+    <div class="gal-item">
+      <img src="ss_theme.png" alt="Theme toggle dropdown">
+      <div class="gal-cap">🎨 Theme toggle (Light / Dark / Auto) — all three modes work flawlessly</div>
+    </div>
+    <div class="gal-item">
+      <img src="ss_history.png" alt="History panel with error">
+      <div class="gal-cap">🔴 History panel shows "Failed to load recent chats" — an active UX issue for unauthenticated state</div>
+    </div>
+    <div class="gal-item">
+      <img src="ss_chat.png" alt="AI responds with personalized greeting">
+      <div class="gal-cap">✅ AI responds with a personalized name — powered by OneChat profile data (expected behaviour)</div>
+    </div>
+    <div class="gal-item">
+      <img src="ss_wiki.png" alt="Sidebar on Wikipedia with meeting prompts">
+      <div class="gal-cap">⚠️ On Wikipedia, suggested prompts are meeting-focused rather than page-relevant</div>
+    </div>
+    <div class="gal-item">
+      <div class="privacy-hidden">
+        <span style="font-size: 28px; margin-bottom: 8px;">🔒</span>
+        <span style="font-size: 13px; font-weight: 500;">Meeting Frame Hidden (Privacy)</span>
+      </div>
+      <div class="gal-cap">✅ Custom "Join Meeting" button injected directly into Google Meet's control bar</div>
+    </div>
+    <div class="gal-item">
+      <div class="privacy-hidden">
+        <span style="font-size: 28px; margin-bottom: 8px;">🔒</span>
+        <span style="font-size: 13px; font-weight: 500;">Meeting Frame Hidden (Privacy)</span>
+      </div>
+      <div class="gal-cap">✅ Meeting mode with Chat, Insights, and Transcript tabs alongside smart contextual prompts</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 3. ONECHAT INTEGRATION ══════════ -->
+<section>
+  <div class="sec-label"><span class="sec-num">3</span>OneChat Integration Architecture</div>
+  <h2>How the Extension Personalizes Responses</h2>
+  <p class="sec-desc">A critical aspect of Karax Copilot that distinguishes it from every other AI browser extension: it is deeply connected to your Karax identity.</p>
+
+  <div class="insight-box">
+    <div class="icon">🔗</div>
+    <div>
+      <p><strong>OneChat Integration Explained:</strong> The Karax Copilot Chrome extension acts as the browser-layer of the broader Karax.ai platform. Because of this connection, the AI natively addresses you by your real name (e.g., "Hi Satyam") rather than being a bug, this is a distinct personalization feature. The extension inherits your identity, meeting history, connected apps (Gmail, Notion, CRM), and past conversations directly from OneChat.</p>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3 style="margin-top:0">🧠 What OneChat Shares with the Extension</h3>
+      <ul style="padding-left:20px;color:var(--text-dim);font-size:14px;">
+        <li style="margin-bottom:8px">Your <strong style="color:var(--heading)">name and profile</strong> → enabling personalized greetings</li>
+        <li style="margin-bottom:8px">Your <strong style="color:var(--heading)">meeting history</strong> → enabling prompts like "What were the key decisions from my recent meetings?"</li>
+        <li style="margin-bottom:8px">Your <strong style="color:var(--heading)">past conversations</strong> → enabling continuous context across web browsing sessions</li>
+        <li>Your <strong style="color:var(--heading)">active workflows</strong> → making agent automations visible directly in the Workflows panel</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">⚡ Why This Is a Competitive Moat</h3>
+      <ul style="padding-left:20px;color:var(--text-dim);font-size:14px;">
+        <li style="margin-bottom:8px">Unlike Sider or Merlin, which are statless out-of-the-box, Karax <strong style="color:var(--heading)">maintains deep memory</strong>.</li>
+        <li style="margin-bottom:8px">Meeting summaries, transcriptions, and action items flow seamlessly from the browser extension back to your Karax OneChat hub.</li>
+        <li style="margin-bottom:8px">All 800+ integrations set up in OneChat are accessible within the single browser sidebar.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 4. REFINED ONBOARDING & MOCKUPS ══════════ -->
+<section>
+  <div class="sec-label"><span class="sec-num">4</span>Design Strategy</div>
+  <h2>Proposed Onboarding Experience</h2>
+  <p class="sec-desc"><strong>Strong Reasoning:</strong> First impressions dictate retention. Currently, Karax drops new users into a sidebar with a confusing login wall. Industry peers, like Claude, solve this by implementing an interactive, multi-step onboarding flow that educates the user on core value propositions before they even type a prompt. <br><br>Karax must adopt a similar guided flow to highlight its unique <strong>OneChat Memory</strong> and <strong>Workflow Automations</strong>. Below are Karax-styled mockups applying this proven UX model.</p>
+
+  <div class="mockup-grid">
+    <!-- Visual 1: Splash Screen -->
+    <div class="mockup-container">
+      <div class="mock-splash">
+        <h3>Karax is in your Chrome</h3>
+        <p>Your OneChat workspace is now connected everywhere you browse. Automate workflows, capture meetings, and access deep context.</p>
+        <button class="mock-splash-btn">Try a demo</button>
+      </div>
+    </div>
+
+    <!-- Visual 2: Automate Workflows Tooltip -->
+    <div class="mockup-container">
+      <div class="mock-sidebar">
+        <div class="mock-header">
+           <div class="mock-logo">K</div>
+           <div class="mock-title">KaraX.ai</div>
+        </div>
+        <div class="mock-body">
+           <div class="mock-onboard-card">
+              <div class="mock-img">⚙️</div>
+              <h4>Automate your workflows</h4>
+              <p>Karax can take on multi-step work like CRM updates, email drafting, and data entry in the background.</p>
+              <button class="mock-btn">Next</button>
+           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual 3: OneChat Memory Tooltip -->
+    <div class="mockup-container">
+      <div class="mock-sidebar">
+        <div class="mock-header">
+           <div class="mock-logo">K</div>
+           <div class="mock-title">KaraX.ai</div>
+        </div>
+        <div class="mock-body">
+           <div class="mock-onboard-card">
+              <div class="mock-img">🧠</div>
+              <h4>Deep OneChat Memory</h4>
+              <p>Connected to your Karax profile, the extension knows your meeting history and past decisions across 800+ apps.</p>
+              <button class="mock-btn">Next</button>
+           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual 4: Pin Extension Tooltip -->
+    <div class="mockup-container">
+      <div class="mock-sidebar">
+        <div class="mock-header">
+           <div class="mock-logo">K</div>
+           <div class="mock-title">KaraX.ai</div>
+        </div>
+        <div class="mock-body">
+           <div class="mock-onboard-card">
+              <div class="mock-img">📌</div>
+              <h4>Pin Karax for access</h4>
+              <p>Click the pin icon in the top right corner of your browser toolbar for instant access.</p>
+              <button class="mock-btn">Get Started</button>
+           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 5. WEAKNESSES / FIXES ══════════ -->
+<section>
+  <div class="sec-label"><span class="sec-num">5</span>Friction Points</div>
+  <h2>Areas for Immediate Improvement</h2>
+  <p class="sec-desc">Bugs and UX gaps that disrupt the general browsing workflow.</p>
+
+  <div class="finding weakness">
+    <div class="fi-icon">🔒</div>
+    <div class="fi-content">
+      <span class="tag tag-crit">Critical</span>
+      <div class="fi-title">Contradictory Login Wall</div>
+      <div class="fi-desc">The sidebar shows "Log in to use Karax Copilot" but the chat input remains active. This creates a broken mental model for unauthenticated users. <strong>Fix:</strong> Implement the onboarding flow proposed above to clearly separate the anonymous demo state from the fully connected OneChat state.</div>
+    </div>
+  </div>
+  <div class="finding weakness">
+    <div class="fi-icon">💾</div>
+    <div class="fi-content">
+      <span class="tag tag-crit">Critical</span>
+      <div class="fi-title">Chat History Fails to Load for Guests</div>
+      <div class="fi-desc">"Failed to load recent chats" appears in red for unauthenticated sessions. <strong>Fix:</strong> Show a call-to-action ("Connect your OneChat account to view history") rather than a technical error.</div>
+    </div>
+  </div>
+  <div class="finding weakness">
+    <div class="fi-icon">❌</div>
+    <div class="fi-content">
+      <span class="tag tag-imp">Important</span>
+      <div class="fi-title">Destructive "Close" Button (✕)</div>
+      <div class="fi-desc">Clicking ✕ entirely destroys the sidebar and the floating icon trigger. Users assume the extension crashed. <strong>Fix:</strong> The Close button should mimic Minimize and simply hide the pane. Full trigger removal should be handled via the extension settings.</div>
+    </div>
+  </div>
+  <div class="finding weakness">
+    <div class="fi-icon">🗺️</div>
+    <div class="fi-content">
+      <span class="tag tag-imp">Important</span>
+      <div class="fi-title">Non-Contextual Prompts on Web Pages</div>
+      <div class="fi-desc">On Wikipedia, the prompts suggested meeting-specific queries ("What were the key decisions from my recent meetings?"). <strong>Fix:</strong> The sidebar must contextually adapt. If the user is on an article, prompts should be "Summarize this page".</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ 6. COMPETITIVE ══════════ -->
+<section>
+  <div class="sec-label"><span class="sec-num">6</span>Competitive Analysis</div>
+  <h2>How Karax Compares (2026 Landscape)</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Karax.ai Copilot</th>
+          <th>Claude Browser</th>
+          <th>Sider AI</th>
+          <th>Monica AI</th>
+          <th>Merlin AI</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Meeting Transcription</strong></td>
+          <td><span class="ck">✅ Native</span></td>
+          <td><span class="cr">❌</span></td>
+          <td><span class="cr">❌</span></td>
+          <td><span class="cr">❌</span></td>
+          <td><span class="cr">❌</span></td>
+        </tr>
+        <tr>
+          <td><strong>Meet Button Injection</strong></td>
+          <td><span class="ck">✅ Yes</span></td>
+          <td><span class="cr">❌</span></td>
+          <td><span class="cr">❌</span></td>
+          <td><span class="cr">❌</span></td>
+          <td><span class="cr">❌</span></td>
+        </tr>
+        <tr>
+          <td><strong>Cross-App Memory</strong></td>
+          <td><span class="ck">✅ OneChat</span></td>
+          <td><span class="pt">⚠️ Limited</span></td>
+          <td><span class="cr">❌</span></td>
+          <td><span class="cr">❌</span></td>
+          <td><span class="cr">❌</span></td>
+        </tr>
+        <tr>
+          <td><strong>Side Panel Chat</strong></td>
+          <td><span class="ck">✅</span></td>
+          <td><span class="ck">✅</span></td>
+          <td><span class="ck">✅</span></td>
+          <td><span class="ck">✅</span></td>
+          <td><span class="ck">✅</span></td>
+        </tr>
+        <tr>
+          <td><strong>Multi-LLM Access</strong></td>
+          <td><span class="ck">✅ 2 models</span></td>
+          <td><span class="cr">❌</span></td>
+          <td><span class="ck">✅</span></td>
+          <td><span class="ck">✅</span></td>
+          <td><span class="ck">✅ 6+</span></td>
+        </tr>
+        <tr>
+          <td><strong>Auto Page Summarization</strong></td>
+          <td><span class="pt">⚠️ Manual</span></td>
+          <td><span class="ck">✅ Auto</span></td>
+          <td><span class="ck">✅ Auto</span></td>
+          <td><span class="ck">✅ Auto</span></td>
+          <td><span class="ck">✅ Auto</span></td>
+        </tr>
+        <tr>
+          <td><strong>Right-Click Context Menu</strong></td>
+          <td><span class="pt">⚠️ Not observed</span></td>
+          <td><span class="ck">✅</span></td>
+          <td><span class="ck">✅</span></td>
+          <td><span class="ck">✅</span></td>
+          <td><span class="ck">✅</span></td>
+        </tr>
+        <tr>
+          <td><strong>Onboarding Walkthrough</strong></td>
+          <td><span class="cr">❌ Needed</span></td>
+          <td><span class="ck">✅ Guided</span></td>
+          <td><span class="ck">✅</span></td>
+          <td><span class="ck">✅</span></td>
+          <td><span class="ck">✅</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════ 7. ENHANCED UI PROTOTYPE ══════════ -->
+<section style="padding-top: 20px; border-top: none;">
+  <div class="proto-section">
+    <div class="proto-container">
+      <div class="proto-header">
+        <div class="proto-label">07 · Enhanced UI Prototype</div>
+        <h2>Redesigned KaraX Copilot Interface</h2>
+        <p>Two states: General browsing (with auto page context and dynamic suggestions) and Meeting intelligence mode (Google Meet/Zoom). All UX issues addressed.</p>
+      </div>
+
+      <!-- State A -->
+      <div class="proto-grid">
+        <div class="proto-text-col">
+          <h4>State A — General Browsing</h4>
+          
+          <div class="proto-feature">
+            <div class="proto-num">1</div>
+            <div class="proto-feature-text">
+              <h5>Live page context indicator</h5>
+              <p>Shows what the AI is currently reading. A pulsing dot confirms context is captured. Tapping it toggles capture on/off — solving the privacy concern and the false promise simultaneously.</p>
+            </div>
+          </div>
+          
+          <div class="proto-feature">
+            <div class="proto-num">2</div>
+            <div class="proto-feature-text">
+              <h5>Mode switcher row</h5>
+              <p>Chat / Workflows / Integrations surfaced as a visible row — making the buried features immediately discoverable. Active mode highlighted in teal.</p>
+            </div>
+          </div>
+          
+          <div class="proto-feature">
+            <div class="proto-num">3</div>
+            <div class="proto-feature-text">
+              <h5>Dynamic suggestion chips</h5>
+              <p>Suggestions change based on detected page type. On an article: "Summarize this" / "Extract key claims" / "Translate to..." / "Quiz me". Never the same as on a meeting page.</p>
+            </div>
+          </div>
+          
+          <div class="proto-feature">
+            <div class="proto-num">4</div>
+            <div class="proto-feature-text">
+              <h5>Smart attachment row</h5>
+              <p>The "+" button now shows inline chips for: 📄 Current Page, 📋 Clipboard, 📁 Upload, 🖥️ Screen. Users can compose multi-source context without typing.</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="proto-ui-col">
+          <div class="mui-box">
+            <div class="mui-header-bar">
+              <div class="mui-brand">
+                <div class="mui-avatar">K</div>
+                <div class="mui-title">
+                  KaraX.ai
+                  <div class="mui-subtitle">AI Copilot <span class="badge">v2.0</span></div>
+                </div>
+              </div>
+              <div class="mui-controls">☀ &nbsp; ⋯ &nbsp; − &nbsp; ✕</div>
+            </div>
+            
+            <div class="mui-reading">
+              <div class="mui-reading-left">
+                <div class="mui-dot"></div>
+                Reading: <strong style="color:white;font-weight:600">karax.ai/features</strong>
+              </div>
+              <button class="mui-btn-pause">Pause ↑</button>
+            </div>
+            
+            <div class="mui-mode-row">
+              <div class="mui-mode-tab active">💬 Chat</div>
+              <div class="mui-mode-tab">⚡ Workflows</div>
+              <div class="mui-mode-tab">🔗 Integrations</div>
+            </div>
+            
+            <div class="mui-chat" style="height: 180px; min-height: auto;">
+              <div class="mui-msg user">
+                <div class="mui-msg-bubble">What integrations does Karax support?</div>
+              </div>
+              <div class="mui-msg">
+                <div class="mui-msg-av">K</div>
+                <div class="mui-msg-bubble">Based on this page, Karax supports <strong>900+ app integrations</strong> including Gmail, Slack, HubSpot, Salesforce, Notion, and Zoom. The workflow engine can trigger actions across all connected apps...</div>
+              </div>
+            </div>
+            
+            <div class="mui-suggestions">
+              <div class="mui-chip"><span>📄</span> Summarize this page</div>
+              <div class="mui-chip"><span>🔍</span> Extract key features</div>
+              <div class="mui-chip"><span>💰</span> Compare pricing</div>
+              <div class="mui-chip"><span>✍️</span> Write about this</div>
+            </div>
+            
+            <div class="mui-input-area">
+              <div class="mui-input-box">
+                <span>Ask anything about this page..</span>
+                <div class="mui-btn-up">↑</div>
+              </div>
+              <div class="mui-footer-row">
+                <div class="mui-attachments">
+                  <div class="mui-att">📄 Page</div>
+                  <div class="mui-att">📋 Clipboard</div>
+                  <div class="mui-att">📁 File</div>
+                </div>
+                <div class="mui-model" style="border:none">Claude 4.6 ⌄</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- State B -->
+      <div class="proto-grid reverse">
+        <div class="proto-ui-col">
+          <div class="mui-box">
+            <div class="mui-header-bar">
+              <div class="mui-brand">
+                <div class="mui-avatar">K</div>
+                <div class="mui-title" style="flex-direction:column; align-items:flex-start; gap:2px;">
+                  KaraX.ai
+                  <div class="mui-subtitle">Meeting Intelligence <span class="badge live">Live</span></div>
+                </div>
+              </div>
+              <div class="mui-controls">☀ &nbsp; − &nbsp; ✕</div>
+            </div>
+            
+            <div class="mui-mic-banner">
+              <div class="mui-mic-left">
+                <div class="mui-mic-dot"></div>
+                Microphone active — <span style="text-decoration:underline;cursor:pointer">tap to mute</span>
+              </div>
+              <div class="mui-mic-right">GDPR compliant ✓</div>
+            </div>
+            
+            <div class="mui-status-row">
+              <div class="mui-btn-cyan">✓ Joined: Team-Meeting</div>
+              <div class="mui-timer"><div class="mui-timer-dot"></div> 12:34 &nbsp; 4 speakers</div>
+            </div>
+            
+            <div class="mui-flat-tabs">
+              <div class="mui-flat-tab active">Chat</div>
+              <div class="mui-flat-tab">Insights</div>
+              <div class="mui-flat-tab">Questions</div>
+              <div class="mui-flat-tab">Transcript</div>
+            </div>
+            
+            <div class="mui-chat" style="height: 240px; min-height: auto;">
+              <div class="mui-msg">
+                <div class="mui-msg-av">K</div>
+                <div class="mui-msg-bubble">🎯 <strong>3 action items</strong> detected so far:<br>
+                  1. Sai to review Q2 campaign brief by Friday<br>
+                  2. Team to prep demo for investor call<br>
+                  3. Satyam to update CRM after this call
+                </div>
+              </div>
+              <div class="mui-msg user">
+                <div class="mui-msg-bubble">Who owns the investor call prep?</div>
+              </div>
+              <div class="mui-msg">
+                <div class="mui-msg-av">K</div>
+                <div class="mui-msg-bubble">Based on the transcript, <strong style="color:#0ea5e9">Sai</strong> is leading the investor call prep. The deck was mentioned at...</div>
+              </div>
+            </div>
+            
+            <div class="mui-suggestions">
+              <div class="mui-chip"><span>📋</span> All action items</div>
+              <div class="mui-chip"><span>🧠</span> Key decisions</div>
+              <div class="mui-chip"><span>❓</span> Suggested Q&A</div>
+              <div class="mui-chip"><span>📧</span> Draft summary</div>
+            </div>
+            
+            <div class="mui-input-area">
+              <div class="mui-input-box">
+                <span>Ask about this meeting..</span>
+                <div class="mui-btn-up">↑</div>
+              </div>
+              <div class="mui-footer-row">
+                <div class="mui-footer-text">Transcript: 1,204 words captured</div>
+                <div class="mui-model" style="border:none">Claude 4.6 ⌄</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="proto-text-col">
+          <h4>State B — Meeting Intelligence</h4>
+          
+          <div class="proto-feature">
+            <div class="proto-num amber">!</div>
+            <div class="proto-feature-text">
+              <h5>Explicit mic active banner (NEW)</h5>
+              <p>Amber banner with pulsing dot and one-tap mute. Shows "GDPR compliant ✓" for enterprise confidence. Fixes the silent "Listening..." privacy issue completely.</p>
+            </div>
+          </div>
+          
+          <div class="proto-feature">
+            <div class="proto-num">A</div>
+            <div class="proto-feature-text">
+              <h5>Live timer + speaker count</h5>
+              <p>Green live dot, elapsed time, and speaker count give at-a-glance meeting health. Shows meeting name in the "Joined" button so users always know which meeting the AI is listening to.</p>
+            </div>
+          </div>
+          
+          <div class="proto-feature">
+            <div class="proto-num">B</div>
+            <div class="proto-feature-text">
+              <h5>Proactive action item surfacing</h5>
+              <p>The AI proactively pushes detected action items into the chat — not waiting for the user to ask. This is the "execution AI" proposition made visible in real-time.</p>
+            </div>
+          </div>
+          
+          <div class="proto-feature">
+            <div class="proto-num">C</div>
+            <div class="proto-feature-text">
+              <h5>Word count transparency</h5>
+              <p>Footer shows "Transcript: 1,204 words captured" — building user confidence that the AI has enough context to answer accurately. Removes the black-box feeling.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ VERDICT ══════════ -->
+<section>
+  <div class="sec-label"><span class="sec-num">8</span>Final Verdict</div>
+  <div class="verdict">
+    <h3>Overall Product Score</h3>
+    <div class="verdict-num">6.8 / 10</div>
+    <div class="verdict-sub">Meeting-first AI copilot with a unique memory integration — just one onboarding overhaul away from 8.0+</div>
+    <p style="max-width:680px;margin:0 auto;color:var(--text-dim);font-size:14px;line-height:1.78">
+      Karax.ai Copilot shouldn't be evaluated as a generic standalone sidebar. Its true power lies in being the <strong>browser layer for the OneChat ecosystem</strong>, bringing persistent memory, 800+ integrations, and category-defining <strong>native meeting intelligence</strong> into Google Meet. The primary issue holding retention back is the lack of guided onboarding. Adopting an interactive flow (as proposed in this report) to convey this "deep memory" to new users, while fixing the state-handling bugs, will establish Karax Copilot as a premier productivity extension.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <p>Karax.ai Copilot v1.7 · Chrome Extension Deep Analysis Report</p>
+  <p>Tested &amp; Written: March 16, 2026 · Antigravity Analysis Suite</p>
+</footer>
+
+</div>
+</body>
+</html>
